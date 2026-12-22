@@ -1,21 +1,25 @@
 import assert from 'node:assert/strict';
 import { readFileSync, statSync } from 'node:fs';
 import test from 'node:test';
-import vm from 'node:vm';
 import { headers, server } from '../serve.mjs';
 import { TEXT, footerYear, pick } from '../site/i18n.js';
 import { gate } from '../worker/origin-gate.js';
 
-const guard = readFileSync(new URL('../site/guard.js', import.meta.url), 'utf8');
-function visit(hostname) {
+let visits = 0;
+async function visit(hostname) {
   let target = null;
-  vm.runInNewContext(guard, { location: { hostname, pathname: '/menu', search: '?a=1', replace: (u) => { target = u; } } });
+  globalThis.location = { hostname, pathname: '/menu', search: '?a=1', replace: (u) => { target = u; } };
+  try {
+    await import(`../site/guard.js?visit=${visits++}`);
+  } finally {
+    delete globalThis.location;
+  }
   return target;
 }
 
-test('the guard redirects copies only', () => {
-  for (const host of ['example-charm.pages.dev', 'localhost', '127.0.0.1', '']) assert.equal(visit(host), null);
-  for (const host of ['evil.example', 'example-charm.pages.dev.evil.example']) assert.equal(visit(host), 'https://example-charm.pages.dev/menu?a=1');
+test('the guard redirects copies only', async () => {
+  for (const host of ['example-charm.pages.dev', 'localhost', '127.0.0.1', '']) assert.equal(await visit(host), null);
+  for (const host of ['evil.example', 'example-charm.pages.dev.evil.example']) assert.equal(await visit(host), 'https://example-charm.pages.dev/menu?a=1');
   assert.ok(statSync(new URL('../site/guard.js', import.meta.url)).size < 450);
 });
 
