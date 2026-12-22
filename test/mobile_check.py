@@ -1,4 +1,7 @@
-"""Mobile check: Android (Chromium engine) and iPhone (WebKit engine), portrait and landscape."""
+"""Mobile check: Android (Chromium engine) and iPhone (WebKit engine), portrait and landscape.
+
+Expects the site to be served on 127.0.0.1:8080.
+"""
 import subprocess
 import sys
 import time
