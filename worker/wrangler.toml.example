@@ -1,0 +1,6 @@
+name = "origin-gate"
+main = "origin-gate.js"
+compatibility_date = "2026-12-01"
+
+[vars]
+ALLOWED_ORIGINS = "https://example-charm.pages.dev"
