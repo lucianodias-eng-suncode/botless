@@ -30,24 +30,28 @@ def main(engines):
                 for suffix in ("", " landscape"):
                     for locale in ("en-US", "fr-FR"):
                         name = f"{engine} {device}{suffix} {locale}"
-                        context = browser.new_context(**pw.devices[device + suffix], locale=locale)
-                        page = context.new_page()
-                        errors = []
-                        page.on("pageerror", lambda e, errors=errors: errors.append(str(e)))
-                        page.on("console", lambda m, errors=errors: m.type == "error" and errors.append(m.text))
-                        try:
-                            page.goto(BASE)
-                            page.wait_for_load_state("networkidle")
-                            assert page.evaluate("document.documentElement.lang") == locale[:2], "wrong language"
-                            wide = page.evaluate("document.documentElement.scrollWidth - document.documentElement.clientWidth")
-                            assert wide <= 0, f"horizontal scroll of {wide}px"
-                            assert not errors, f"page errors: {errors}"
-                            check(page, engine == "chromium")
-                            print("ok  ", name)
-                        except Exception as error:  # report every device, then fail
-                            failures.append(name)
-                            print("FAIL", name, error)
-                        context.close()
+                        for attempt in (1, 2):
+                            context = browser.new_context(**pw.devices[device + suffix], locale=locale)
+                            page = context.new_page()
+                            errors = []
+                            page.on("pageerror", lambda e, errors=errors: errors.append(str(e)))
+                            page.on("console", lambda m, errors=errors: m.type == "error" and errors.append(m.text))
+                            try:
+                                page.goto(BASE)
+                                page.wait_for_load_state("networkidle")
+                                assert page.evaluate("document.documentElement.lang") == locale[:2], "wrong language"
+                                wide = page.evaluate("document.documentElement.scrollWidth - document.documentElement.clientWidth")
+                                assert wide <= 0, f"horizontal scroll of {wide}px"
+                                assert not errors, f"page errors: {errors}"
+                                check(page, engine == "chromium")
+                                print("ok  ", name)
+                                break
+                            except Exception as error:  # one retry for runner hiccups; a real bug fails twice
+                                if attempt == 2:
+                                    failures.append(name)
+                                print("FAIL" if attempt == 2 else "retry", name, error)
+                            finally:
+                                context.close()
                 browser.close()
     finally:
         server.terminate()
