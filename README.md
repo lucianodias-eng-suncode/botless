@@ -1,10 +1,12 @@
 # Botless
 
+**Documents, English · Português · Français:** [Project brief](botless-dec-2026.pdf) · [User manual](docs/botless-manual-dec-2026.pdf) · [Quick guide](docs/botless-quick-guide-dec-2026.pdf)
+
 **A lightweight anti-clone and edge shield standard for static sites: headers, a tiny hostname guard and an origin gate.**
 
 [![CI](https://github.com/lucianodias-eng-suncode/botless/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/lucianodias-eng-suncode/botless/actions/workflows/ci.yml) [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
-> **MVP kit:** [download the zip](https://github.com/lucianodias-eng-suncode/botless/releases/latest/download/botless.zip) · **[User guide](docs/USER-GUIDE.md)** · [Repository brief (PDF)](botless-dec-2026.pdf)
+> **MVP kit:** [download the zip](https://github.com/lucianodias-eng-suncode/botless/releases/latest/download/botless.zip) · **[User guide](docs/USER-GUIDE.md)**
 
 ## Overview
 
